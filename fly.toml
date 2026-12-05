@@ -1,0 +1,37 @@
+# fly.io deploy. `fly launch --no-deploy` then `fly deploy`.
+# COST: the owner must approve any hosting spend before deploy.
+app = "your-synapse-app"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  SYNAPSE_DATA_DIR = "/data"
+  # Scheduler hours, reminder parsing and reminder times are local time. Without this the
+  # container runs on UTC and the Sunday 9:00 digest lands at 3:00 AM Chicago time.
+  TZ = "America/Chicago"
+
+[[mounts]]
+  source = "synapse_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  # COST FLAG (stock): min_machines_running = 1 keeps a machine always on → may burn cash.
+  # LEAN (preferred until owner OKs always-on): min 0 + auto_stop/auto_start.
+  # Tradeoff: first Telegram webhook after idle may be slower (cold start).
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 40
+    hard_limit = 80
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

@@ -1,0 +1,64 @@
+---
+title: "Capture, share links, and login"
+---
+stateDiagram-v2
+  direction LR
+  state "Legend" as legend {
+    lg0: Signed in
+    lg1: Private
+  }
+  class lg0 blue
+  class lg1 teal
+  state "At the same time" as all {
+    state "Share" as r0 {
+      s0: Nothing shared
+      s1: Note link live
+      s2: Draft link live
+      s3: Link revoked
+      s4: Note and draft both shared
+      [*] --> s0
+      s0 --> s1: you create a public link [when Note is Note saved]
+      s0 --> s2: you share a draft
+      s1 --> s3: you stop sharing the note or you delete the note
+      s2 --> s3: you stop sharing the draft
+      s3 --> s1: you create a public link [when Note is Note saved]
+      s3 --> s2: you share a draft
+      s1 --> s4: you share a draft
+      s2 --> s4: you create a public link [when Note is Note saved]
+      s4 --> s1: you stop sharing the draft
+      s4 --> s2: you stop sharing the note or you delete the note
+    }
+    --
+    state "Note" as r1 {
+      s5: Nothing saved
+      s6: Note saved
+      s7: You deleted the note
+      [*] --> s5
+      s5 --> s6: you send a thought
+      s6 --> s7: you delete the note
+      s7 --> s6: you send a thought
+    }
+    --
+    state "Session" as r2 {
+      s8: Signed out
+      s9: Login link waiting
+      s10: Login link expired
+      s11: Signed in
+      s12: Logged out
+      [*] --> s8
+      s8 --> s9: the bot sends a login link
+      s9 --> s10: the login link expires
+      s9 --> s11: you open the login link
+      s10 --> s9: the bot sends a login link
+      s11 --> s9: the bot sends a login link
+      s11 --> s10: the login link expires
+      s11 --> s12: you log out
+      s10 --> s12: you log out
+      s12 --> s9: the bot sends a login link
+    }
+  }
+  class s8 teal
+  class s9 teal
+  class s10 teal
+  class s11 blue
+  class s12 teal

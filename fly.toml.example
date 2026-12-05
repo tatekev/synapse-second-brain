@@ -1,0 +1,33 @@
+# EXAMPLE only — not a live deploy config.
+# Merge with recovered project fly.toml; do not deploy without owner OK on spend.
+#
+# Critical: mount a volume at /data or SQLite brain wipes on redeploy.
+
+app = "synapse-personal"          # rename to actual app name
+primary_region = "dfw"            # pick nearest cheap region; confirm later
+
+[build]
+
+[env]
+  SYNAPSE_DATA_DIR = "/data"
+
+[http_service]
+  internal_port = 8080            # match app listen port
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0        # lean: scale to zero when idle if app allows
+  processes = ["app"]
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"                # bump only if needed; check cost first
+
+[mounts]
+  source = "synapse_data"
+  destination = "/data"
+
+# Secrets (fly secrets set — never commit):
+#   TELEGRAM_BOT_TOKEN
+#   ANTHROPIC_API_KEY
+#   SECRET_KEY / FLASK_SECRET_KEY (if used)
